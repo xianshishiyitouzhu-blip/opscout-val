@@ -1,0 +1,27 @@
+{
+  "name": "opscout-val",
+  "version": "1.0.0",
+  "description": "OpScout VAL — VALORANT & Game Changers Tactical Scouting, Utility Placement & Operator Profiler",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='.git'||e.name==='node_modules'?[]:walk(d+'/'+e.name)):(/\\.m?js$/.test(e.name)?[d+'/'+e.name]:[]));for(const f of walk('.')){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}console.log('SYNTAX_OK');\"",
+    "test": "node --test test/core.test.mjs test/server.test.mjs",
+    "demo:brief": "node scripts/demo-brief.mjs"
+  },
+  "keywords": [
+    "valorant",
+    "game-changers",
+    "esports-analytics",
+    "tactical-scouting",
+    "operator-profiler",
+    "utility-heatmap",
+    "grid-esports",
+    "cloud9"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

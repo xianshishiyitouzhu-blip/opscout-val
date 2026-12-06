@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpScout VAL — VALORANT &amp; Game Changers Tactical Scouting Suite</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">◎</div>
+      <div>
+        <h1>OpScout VAL</h1>
+        <p class="sub">VALORANT &amp; Game Changers — Operator Profiler &amp; Utility Placement Engine</p>
+      </div>
+    </div>
+    <div class="controls-bar">
+      <label class="inline-lbl" for="series-select">Series</label>
+      <select id="series-select"></select>
+      <span class="chip" id="provenance-badge">synthetic_benchmark</span>
+      <span class="chip chip-cyan" id="score-badge">—</span>
+    </div>
+  </header>
+
+  <section class="filter-strip">
+    <div class="filter-group">
+      <label for="f-team">Team</label>
+      <select id="f-team"><option value="ALL">All Teams</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="f-side">Side</label>
+      <select id="f-side">
+        <option value="ALL">Both (DEF + ATK)</option>
+        <option value="DEF">Defense (DEF)</option>
+        <option value="ATK">Attack (ATK)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="f-util-type">Utility Type</label>
+      <select id="f-util-type">
+        <option value="ALL">All Abilities</option>
+        <option value="smoke">Smoke</option>
+        <option value="flash">Flash / Blind</option>
+        <option value="recon">Recon / Info</option>
+        <option value="molly">Molly / Delay</option>
+        <option value="trap">Sentinel Trap</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="f-phase">Round Phase</label>
+      <select id="f-phase">
+        <option value="ALL">All Phases</option>
+        <option value="early">Early (0–25s)</option>
+        <option value="mid">Mid-Round (26–65s)</option>
+        <option value="late">Late / Post-Plant (66s+)</option>
+      </select>
+    </div>
+    <div class="kpi-inline">
+      <span>Op Rds: <strong id="kpi-op-rds">0</strong></span>
+      <span>Op FK%: <strong id="kpi-op-fk">0%</strong></span>
+      <span>Util ΔWR: <strong id="kpi-util-delta">+0%</strong></span>
+      <span>Chokes: <strong id="kpi-choke-cov">0%</strong></span>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="operator">1. Operator Profiler</button>
+    <button class="tab" data-tab="utility">2. Utility Heatmap &amp; Sandbox</button>
+    <button class="tab" data-tab="replay">3. Round Replay &amp; Econ</button>
+    <button class="tab" data-tab="compare">4. Series &amp; Phase Matrix</button>
+    <button class="tab" data-tab="import">5. GRID Importer &amp; Export</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: OPERATOR PROFILER -->
+    <section class="panel active" id="tab-operator">
+      <div class="grid-map">
+        <div class="card">
+          <div class="card-head">
+            <h3>Operator Anchors &amp; Sightline Cones — <span id="op-map-name">Ascent</span></h3>
+            <span class="hint">Node radius = frequency · Color = FK% (green ≥60%, amber ≥45%, rose &lt;45%)</span>
+          </div>
+          <div class="map-wrap">
+            <svg id="op-map-svg" viewBox="0 0 1000 1000" role="img" aria-label="Operator Tactical Minimap"></svg>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-head">
+              <h3>Live Buy-Round Operator Predictor</h3>
+              <span class="chip" id="pred-tier">HIGH</span>
+            </div>
+            <div class="prob-banner">
+              <div>
+                <div class="hint">Predicted Enemy Op Probability</div>
+                <div class="big-prob" id="pred-prob">82%</div>
+              </div>
+              <div class="prob-meter"><div class="prob-fill" id="pred-bar" style="width:82%"></div></div>
+            </div>
+            <div class="sim-grid mt-10">
+              <div>
+                <label for="sim-credits">Sniper Credits: <strong id="sim-credits-val">5,600</strong></label>
+                <input id="sim-credits" type="range" min="800" max="9000" step="100" value="5600" />
+              </div>
+              <div>
+                <label for="sim-surplus">Team Surplus: <strong id="sim-surplus-val">2,000</strong></label>
+                <input id="sim-surplus" type="range" min="-2000" max="5000" step="250" value="2000" />
+              </div>
+              <div>
+                <label for="sim-agent">Agent</label>
+                <select id="sim-agent">
+                  <option value="Jett">Jett</option>
+                  <option value="Chamber">Chamber</option>
+                  <option value="Yoru">Yoru</option>
+                  <option value="Omen">Omen</option>
+                  <option value="Neon">Neon</option>
+                  <option value="Raze">Raze</option>
+                </select>
+              </div>
+              <div>
+                <label for="sim-side">Side</label>
+                <select id="sim-side">
+                  <option value="DEF">Defense (DEF)</option>
+                  <option value="ATK">Attack (ATK)</option>
+                </select>
+              </div>
+              <div>
+                <label for="sim-streak">Win Streak</label>
+                <input id="sim-streak" type="number" min="0" max="10" value="2" />
+              </div>
+              <div class="checks-col">
+                <label class="chk"><input type="checkbox" id="sim-survived" /> Saved Op</label>
+                <label class="chk"><input type="checkbox" id="sim-ult" /> Ult Ready</label>
+              </div>
+            </div>
+            <div class="factor-list mt-10" id="pred-factors"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Automated Anti-Operator Counter-Strats</h3>
+              <span class="hint">Top 3 enemy lines</span>
+            </div>
+            <div class="stack" id="counter-strats"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-14">
+        <div class="card-head">
+          <h3>Sniper Player Tendencies &amp; Re-Peek Discipline</h3>
+          <span class="hint">Discipline = % of Op rounds with reposition instead of greedy re-peek</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Team</th>
+                <th>Player</th>
+                <th>Agent</th>
+                <th>Op Rds</th>
+                <th>FK : FD</th>
+                <th>Kills / Rd</th>
+                <th>Survival</th>
+                <th>Re-Peek</th>
+                <th>Discipline</th>
+                <th>Archetype</th>
+                <th>Favorite Anchor</th>
+              </tr>
+            </thead>
+            <tbody id="op-players-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: UTILITY HEATMAP & INTERACTIVE SANDBOX -->
+    <section class="panel" id="tab-utility">
+      <div class="grid-map">
+        <div class="card">
+          <div class="card-head">
+            <h3>2D Gaussian KDE Utility Heatmap — <span id="util-map-name">Ascent</span></h3>
+            <div class="inline-actions">
+              <select id="sandbox-tool" title="Click anywhere on map to place custom coach utility">
+                <option value="smoke">+ Place Smoke</option>
+                <option value="flash">+ Place Flash</option>
+                <option value="recon">+ Place Recon</option>
+                <option value="molly">+ Place Molly</option>
+                <option value="trap">+ Place Trap</option>
+              </select>
+              <button class="btn btn-xs btn-ghost" id="btn-clear-pins">Clear Pins</button>
+            </div>
+          </div>
+          <p class="hint mt-0">Click anywhere on the map to drop a custom utility pin and immediately grade its choke coverage &amp; Operator sightline denial.</p>
+          <div class="map-wrap">
+            <svg id="util-map-svg" viewBox="0 0 1000 1000" role="img" aria-label="Utility KDE Heatmap Minimap" class="clickable-map"></svg>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-head">
+              <h3>Ability Conversion &amp; Value KPIs</h3>
+              <span class="chip" id="util-count-chip">0 events</span>
+            </div>
+            <div class="kpi-grid" id="util-kpis"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Choke Point Coverage Matrix</h3>
+              <span class="hint">≥2 utility hits = covered</span>
+            </div>
+            <div class="stack" id="choke-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Custom Coach Utility Plan</h3>
+              <span class="hint" id="pin-count">0 pins</span>
+            </div>
+            <div class="stack" id="custom-pins-list">
+              <div class="empty">Click on the tactical minimap to evaluate a counter-Op smoke, flash, or trap placement.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ROUND REPLAY & ECON SCRUBBER -->
+    <section class="panel" id="tab-replay">
+      <div class="card">
+        <div class="card-head">
+          <h3>Round-by-Round Match Momentum &amp; Operator Economy</h3>
+          <div class="inline-actions">
+            <button class="btn btn-xs btn-primary" id="btn-replay-play">▶ Auto-Play</button>
+            <span class="chip" id="replay-round-label">Round 1</span>
+          </div>
+        </div>
+        <div class="round-strip" id="round-strip"></div>
+        <div class="grid-map mt-14">
+          <div class="map-wrap">
+            <svg id="replay-map-svg" viewBox="0 0 1000 1000" role="img" aria-label="Single Round Replay Map"></svg>
+          </div>
+          <div class="col-stack">
+            <div class="card inner-card" id="replay-summary"></div>
+            <div class="card inner-card">
+              <h4 class="mt-0">0s → 100s Round Event Timeline</h4>
+              <div class="timeline-list" id="replay-events"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SERIES & PHASE MATRIX -->
+    <section class="panel" id="tab-compare">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>Operator Opening-Duel Timing Split</h3>
+            <span class="hint">FK vs FD across Early / Mid / Late round windows</span>
+          </div>
+          <svg id="phase-svg" viewBox="0 0 600 260" role="img" aria-label="Phase Split Chart"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Operator Buy Archetype Mix</h3>
+            <span class="hint">Full Buy vs Saved vs Glass Cannon (&lt;5,400) vs Bonus</span>
+          </div>
+          <svg id="buy-svg" viewBox="0 0 600 260" role="img" aria-label="Buy Mix Chart"></svg>
+        </div>
+      </div>
+      <div class="card mt-14">
+        <div class="card-head">
+          <h3>Cross-Series Benchmark Comparison</h3>
+          <span class="hint">Compare Operator share, FK%, and utility conversion across all loaded maps</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Series</th>
+                <th>Map</th>
+                <th>Provenance</th>
+                <th>Rounds</th>
+                <th>Op Rds</th>
+                <th>Op FK%</th>
+                <th>Discipline</th>
+                <th>Flash Conv%</th>
+                <th>Util ΔWR</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GRID IMPORTER & BRIEF EXPORT -->
+    <section class="panel" id="tab-import">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>GRID Esports <code>seriesState</code> JSON Importer</h3>
+            <button class="btn btn-xs btn-ghost" id="btn-load-sample-grid">Load Sample GRID Fixture</button>
+          </div>
+          <p class="muted">
+            Paste a GRID-compatible VALORANT <code>seriesState</code> JSON payload (normalized <code>0..1</code> or <code>0..1000</code> coordinates). Imported series receive an explicit <code>grid_imported</code> provenance badge.
+          </p>
+          <textarea id="grid-json-input" rows="13" placeholder='{"seriesState": {"id": "...", "games": [...]}}'></textarea>
+          <div class="inline-actions mt-10">
+            <button class="btn btn-primary" id="btn-import-grid">+ Import &amp; Analyze Series</button>
+            <span class="hint" id="import-status"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Export Coach Prep Brief</h3>
+            <span class="chip">Includes custom sandbox pins</span>
+          </div>
+          <p class="muted">
+            Download deterministic coaching deliverables for team review. CSV exports neutralize spreadsheet formula injection (<code>= + - @</code>) per RFC-4180.
+          </p>
+          <div class="inline-actions">
+            <button class="btn btn-primary" id="btn-dl-md">⬇ Markdown Brief (.md)</button>
+            <button class="btn" id="btn-dl-csv">⬇ Operator CSV (.csv)</button>
+            <button class="btn btn-ghost" id="btn-dl-json">⬇ Full JSON (.json)</button>
+          </div>
+          <pre id="brief-preview" class="mt-12"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>OpScout VAL</strong> — Tactical Scouting Suite for VALORANT &amp; Game Changers (Cloud9 × JetBrains 2026 Cat 1)</span>
+    <span>Original vector minimaps · Zero external runtime deps · Explicit <code>synthetic_benchmark</code> vs <code>grid_imported</code> provenance</span>
+  </footer>
+
+  <script type="module" src="./src/ui/app.mjs"></script>
+</body>
+</html>
